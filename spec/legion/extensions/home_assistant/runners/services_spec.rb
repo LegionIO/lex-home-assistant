@@ -1,62 +1,36 @@
 # frozen_string_literal: true
 
 RSpec.describe Legion::Extensions::HomeAssistant::Runners::Services do
-  let(:client) { Legion::Extensions::HomeAssistant::Client.new(url: 'http://homeassistant.local:8123/api', token: 'test-token') }
+  let(:client) { Legion::Extensions::HomeAssistant::Client.new(token: 'test-token') }
+  let(:conn) { instance_double(Faraday::Connection) }
 
-  let(:stubs) { Faraday::Adapter::Test::Stubs.new }
-  let(:test_connection) do
-    Faraday.new(url: 'http://homeassistant.local:8123/api') do |conn|
-      conn.request :json
-      conn.response :json, content_type: /\bjson$/
-      conn.adapter :test, stubs
-    end
-  end
-
-  before { allow(client).to receive(:connection).and_return(test_connection) }
+  before { allow(client).to receive(:connection).and_return(conn) }
 
   describe '#list_services' do
-    it 'returns a list of available services' do
-      stubs.get('/api/services') do
-        [200, { 'Content-Type' => 'application/json' },
-         [{ 'domain' => 'light', 'services' => { 'turn_on' => {}, 'turn_off' => {} } },
-          { 'domain' => 'switch', 'services' => { 'turn_on' => {}, 'turn_off' => {} } }]]
-      end
+    it 'fetches available services' do
+      body = [{ 'domain' => 'light', 'services' => { 'turn_on' => {}, 'turn_off' => {} } }]
+      response = instance_double(Faraday::Response, body: body)
+      allow(conn).to receive(:get).with('/api/services').and_return(response)
       result = client.list_services
-      expect(result[:services]).to be_a(Array)
-      expect(result[:services].first['domain']).to eq('light')
+      expect(result[:result].first['domain']).to eq('light')
     end
   end
 
   describe '#call_service' do
-    it 'calls a service with entity_id' do
-      stubs.post('/api/services/light/turn_on') do
-        [200, { 'Content-Type' => 'application/json' },
-         [{ 'entity_id' => 'light.living_room', 'state' => 'on' }]]
-      end
-      result = client.call_service(domain: 'light', service: 'turn_on', entity_id: 'light.living_room')
-      expect(result[:result]).to be_a(Array)
+    it 'calls a service' do
+      body = [{ 'entity_id' => 'light.kitchen', 'state' => 'on' }]
+      response = instance_double(Faraday::Response, body: body)
+      allow(conn).to receive(:post).with('/api/services/light/turn_on', { entity_id: 'light.kitchen' }).and_return(response)
+      result = client.call_service(domain: 'light', service: 'turn_on', service_data: { entity_id: 'light.kitchen' })
+      expect(result[:result].first['state']).to eq('on')
     end
 
-    it 'calls a service with additional data' do
-      stubs.post('/api/services/light/turn_on') do
-        [200, { 'Content-Type' => 'application/json' },
-         [{ 'entity_id' => 'light.living_room', 'state' => 'on' }]]
-      end
-      result = client.call_service(
-        domain:    'light',
-        service:   'turn_on',
-        entity_id: 'light.living_room',
-        data:      { brightness: 200 }
-      )
-      expect(result[:result]).to be_a(Array)
-    end
-
-    it 'calls a service without entity_id' do
-      stubs.post('/api/services/homeassistant/restart') do
-        [200, { 'Content-Type' => 'application/json' }, []]
-      end
-      result = client.call_service(domain: 'homeassistant', service: 'restart')
-      expect(result[:result]).to eq([])
+    it 'supports return_response' do
+      body = { 'service_response' => { 'result' => 'ok' } }
+      response = instance_double(Faraday::Response, body: body)
+      allow(conn).to receive(:post).with('/api/services/weather/get_forecast?return_response', {}).and_return(response)
+      result = client.call_service(domain: 'weather', service: 'get_forecast', return_response: true)
+      expect(result[:result]).to have_key('service_response')
     end
   end
 end

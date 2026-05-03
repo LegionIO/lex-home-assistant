@@ -1,7 +1,7 @@
 # Auto-generated from team-config.yml
 # Team: extensions
 #
-# To apply: scripts/apply-codeowners.sh lex-home-assistant
+# To apply: scripts/apply-codeowners.sh lex-home_assistant
 
 * @LegionIO/maintainers
 * @LegionIO/extensions

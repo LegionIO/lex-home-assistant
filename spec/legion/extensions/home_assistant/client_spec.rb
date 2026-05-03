@@ -1,32 +1,41 @@
 # frozen_string_literal: true
 
 RSpec.describe Legion::Extensions::HomeAssistant::Client do
-  subject(:client) { described_class.new(url: 'http://homeassistant.local:8123/api', token: 'test-token') }
+  subject(:client) { described_class.new(token: 'test-token') }
 
-  describe '#initialize' do
-    it 'stores url in opts' do
-      expect(client.opts[:url]).to eq('http://homeassistant.local:8123/api')
-    end
-
-    it 'stores token in opts' do
-      expect(client.opts[:token]).to eq('test-token')
-    end
-
-    it 'uses default url when none provided' do
-      c = described_class.new
-      expect(c.opts[:url]).to eq('http://homeassistant.local:8123/api')
-    end
-
-    it 'token defaults to nil when not provided' do
-      c = described_class.new
-      expect(c.opts[:token]).to be_nil
-    end
+  it 'stores opts with defaults' do
+    expect(client.opts[:token]).to eq('test-token')
+    expect(client.opts[:api_url]).to eq('http://homeassistant.local:8123')
   end
 
-  describe '#settings' do
-    it 'returns a hash with options key' do
-      expect(client.settings).to eq({ options: client.opts })
-    end
+  it 'allows custom api_url' do
+    custom = described_class.new(token: 'tok', api_url: 'http://192.168.1.100:8123')
+    expect(custom.opts[:api_url]).to eq('http://192.168.1.100:8123')
+  end
+
+  it 'includes all runner modules' do
+    expect(client).to respond_to(:api_status)
+    expect(client).to respond_to(:get_config)
+    expect(client).to respond_to(:get_components)
+    expect(client).to respond_to(:check_config)
+    expect(client).to respond_to(:get_error_log)
+    expect(client).to respond_to(:list_entities)
+    expect(client).to respond_to(:get_entity)
+    expect(client).to respond_to(:list_states)
+    expect(client).to respond_to(:get_state)
+    expect(client).to respond_to(:set_state)
+    expect(client).to respond_to(:delete_state)
+    expect(client).to respond_to(:list_services)
+    expect(client).to respond_to(:call_service)
+    expect(client).to respond_to(:list_events)
+    expect(client).to respond_to(:fire_event)
+    expect(client).to respond_to(:get_history)
+    expect(client).to respond_to(:get_logbook)
+    expect(client).to respond_to(:list_calendars)
+    expect(client).to respond_to(:get_calendar_events)
+    expect(client).to respond_to(:render_template)
+    expect(client).to respond_to(:handle_intent)
+    expect(client).to respond_to(:get_camera_image)
   end
 
   describe '#connection' do

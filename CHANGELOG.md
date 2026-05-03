@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.2.0] - 2026-05-03
+
+### Changed
+- **BREAKING**: Renamed gem from `lex-home-assistant` to `lex-home_assistant` (matches `Legion::Extensions::HomeAssistant` module)
+- **BREAKING**: Client `url:` parameter renamed to `api_url:` for consistency with other LEX gems
+- **BREAKING**: Return keys normalized to `{ result: }` across all runners (was `{ entities: }`, `{ state: }`, `{ services: }`)
+- Client `api_url:` default changed from `http://homeassistant.local:8123/api` to `http://homeassistant.local:8123` (paths now include `/api` prefix)
+- Removed `settings` method from Client (unused)
+- Updated Gemfile to match standard LEX pattern (dropped webmock, rubocop-rspec, pinned rake)
+
+### Added
+- `Runners::Config` — api_status, get_config, get_components, check_config, get_error_log
+- `Runners::Events` — list_events, fire_event
+- `Runners::History` — get_history (with timestamp, entity filter, minimal_response, significant_changes_only)
+- `Runners::Logbook` — get_logbook (with entity filter, time range)
+- `Runners::Calendars` — list_calendars, get_calendar_events
+- `Runners::Template` — render_template
+- `Runners::Intents` — handle_intent
+- `Runners::Camera` — get_camera_image
+- `Runners::States#list_states` — list all entity states
+- `Runners::States#delete_state` — remove an entity
+- `Runners::Services#call_service` now supports `return_response:` parameter
+- `Helpers::Lex` conditional include on all runners for framework integration
+
 ## [0.1.2] - 2026-03-22
 
 ### Changed

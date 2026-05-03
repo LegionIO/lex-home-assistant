@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
 source 'https://rubygems.org'
-
 gemspec
 
-gem 'rake', '~> 12.0'
-gem 'rspec', '~> 3.0'
-gem 'rspec_junit_formatter'
-gem 'rubocop'
-gem 'rubocop-legion'
-gem 'rubocop-rspec'
-gem 'webmock'
+group :test do
+  gem 'rake'
+  gem 'rspec'
+  gem 'rspec_junit_formatter'
+  gem 'rubocop'
+  gem 'rubocop-legion'
+  gem 'simplecov'
+end

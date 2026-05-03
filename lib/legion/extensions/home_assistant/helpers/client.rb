@@ -7,12 +7,12 @@ module Legion
     module HomeAssistant
       module Helpers
         module Client
-          def connection(url: 'http://homeassistant.local:8123/api', token: nil, **_opts)
-            Faraday.new(url: url) do |conn|
+          def connection(api_url: 'http://homeassistant.local:8123', token: nil, **_opts)
+            Faraday.new(url: api_url) do |conn|
               conn.request :json
               conn.response :json, content_type: /\bjson$/
+              conn.headers['Content-Type'] = 'application/json'
               conn.headers['Authorization'] = "Bearer #{token}" if token
-              conn.adapter Faraday.default_adapter
             end
           end
         end
